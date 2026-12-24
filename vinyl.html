@@ -191,6 +191,7 @@
   <div class="controls">
     <button type="button" class="btn-flip" id="toggleFlipBtn">뒷면 편지 뒤집어 보기</button>
     <a class="btn-sub" href="https://youtu.be/jZtwqGKDsqU" target="_blank" rel="noopener">노래 바로 듣기 ↗</a>
+    <a class="btn-sub" href="write.html?card=vinyl">새 편지 쓰기</a>
     <a class="btn-sub" href="index.html">엽서 전체 보기</a>
   </div>
   <div class="hint">엽서를 톡 누르면 앞·뒷면이 뒤집혀요</div>
@@ -214,6 +215,32 @@
   });
   toggleFlipBtn.addEventListener("click", toggleFlip);
   flipBackBtn.addEventListener("click", (e) => { e.stopPropagation(); toggleFlip(); });
+
+
+  // Read custom ?t= (To.) and ?m= (Message) from URL hash/query (UTF-8 safe base64url)
+  (function applyCustomLetter() {
+    try {
+      const p = new URLSearchParams(window.location.search);
+      const dec = (s) => {
+        s = s.replace(/-/g, '+').replace(/_/g, '/');
+        while (s.length % 4) s += '=';
+        const bin = atob(s);
+        const bytes = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+        return new TextDecoder('utf-8').decode(bytes);
+      };
+      const t = p.get('t');
+      const m = p.get('m');
+      if (t) {
+        const el = document.querySelector('.to-box strong');
+        if (el) el.textContent = dec(t);
+      }
+      if (m) {
+        const el = document.querySelector('.note-text');
+        if (el) el.textContent = dec(m);
+      }
+    } catch (e) {}
+  })();
 
   const canvas = document.getElementById("rainCanvas");
   const ctx = canvas.getContext("2d");

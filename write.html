@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>ONDoDe 전자엽서 편지 쓰기</title>
+<meta name="description" content="원하는 ONDoDe 엽서를 골라 마음을 적고, 카톡 링크로 바로 보내 보세요.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="ONDoDe">
+<meta property="og:title" content="ONDoDe 전자엽서 편지 쓰기">
+<meta property="og:description" content="원하는 엽서를 골라 나만의 손편지 링크를 만들어 보세요.">
+<meta property="og:image" content="https://ryu850214-tech.github.io/Ondode-card/img/vinyl.jpg">
+<link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:wght@600&family=Gaegu:wght@400;700&family=Hahmlet:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    margin: 0; min-height: 100vh;
+    font-family: 'Pretendard', sans-serif;
+    background: linear-gradient(170deg, #18202b 0%, #232d3b 52%, #151b24 100%);
+    color: #f3f1ec; padding: 24px 16px 48px;
+  }
+  .wrap { max-width: 780px; margin: 0 auto; display: flex; flex-direction: column; gap: 18px; }
+  header { text-align: center; display: flex; flex-direction: column; gap: 4px; align-items: center; }
+  .brand {
+    font-family: 'Bodoni Moda', serif; font-size: 30px; font-weight: 600; text-decoration: none;
+    background: linear-gradient(90deg, #ffc698, #ff86b8, #b890ff, #70deff);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  .sub { font-size: 14px; color: rgba(243,241,236,0.78); }
+  .step-label { font-size: 13px; font-weight: 600; color: #ffc698; margin-bottom: 6px; }
+  .grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  @media (min-width: 640px) { .grid { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
+  .pick {
+    appearance: none; border: 1.5px solid rgba(255,255,255,0.14);
+    background: rgba(255,255,255,0.06); border-radius: 10px; padding: 5px;
+    color: rgba(243,241,236,0.82); cursor: pointer; display: flex; flex-direction: column; gap: 5px;
+    font-family: inherit; align-items: center; transition: border-color 0.16s ease, background 0.16s ease;
+  }
+  .pick img { width: 100%; aspect-ratio: 148/100; object-fit: cover; border-radius: 6px; display: block; opacity: 0.78; }
+  .pick span { font-size: 11px; line-height: 1.2; text-align: center; word-break: keep-all; }
+  .pick.active { border-color: #ffc698; background: rgba(255,198,152,0.14); color: #fff; }
+  .pick.active img { opacity: 1; }
+  .panel {
+    background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 16px; padding: 18px; display: flex; flex-direction: column; gap: 14px;
+  }
+  .field { display: flex; flex-direction: column; gap: 6px; }
+  .field label { font-size: 13px; color: rgba(243,241,236,0.82); }
+  .field input, .field textarea {
+    width: 100%; border-radius: 10px; border: 1px solid rgba(255,255,255,0.18);
+    background: rgba(15,20,28,0.55); color: #ffffff; padding: 12px 14px;
+    font-size: 15px; outline: none; font-family: 'Pretendard', sans-serif;
+  }
+  .field textarea {
+    min-height: 130px; resize: vertical; line-height: 1.6;
+    font-family: 'Gaegu', 'Pretendard', sans-serif; font-size: 20px;
+  }
+  .actions { display: flex; flex-wrap: wrap; gap: 10px; }
+  .btn-main {
+    flex: 1; min-width: 180px; min-height: 48px; border: none; border-radius: 999px;
+    font-family: inherit; font-size: 15px; font-weight: 700; color: #18202b; cursor: pointer;
+    background: linear-gradient(95deg, #ffc698 0%, #ff86b8 52%, #70deff 100%);
+  }
+  .btn-sub {
+    min-height: 48px; padding: 0 20px; border-radius: 999px; border: 1px solid rgba(255,255,255,0.24);
+    background: rgba(255,255,255,0.08); color: #f3f1ec; font-family: inherit; font-size: 14px;
+    text-decoration: none; display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
+  }
+  .out-box {
+    display: none; flex-direction: column; gap: 8px;
+    background: rgba(0,0,0,0.28); border: 1px solid rgba(112,222,255,0.35);
+    border-radius: 12px; padding: 12px 14px;
+  }
+  .out-box.show { display: flex; }
+  .out-url { font-size: 12px; color: #b8e8ff; word-break: break-all; line-height: 1.5; }
+  .status { font-size: 13px; color: #ffc698; min-height: 18px; }
+  .back-link { text-align: center; font-size: 13px; color: rgba(243,241,236,0.7); text-decoration: none; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <a class="brand" href="index.html">ONDoDe</a>
+    <div class="sub">원하는 엽서를 골라 마음을 적고, 카톡 링크로 바로 보내 보세요</div>
+  </header>
+
+  <div>
+    <div class="step-label">1. 보낼 엽서 선택</div>
+    <div class="grid" id="grid"></div>
+  </div>
+
+  <div class="panel">
+    <div class="step-label">2. 편지 쓰기</div>
+    <div class="field">
+      <label for="toInput">받는 사람 (To.)</label>
+      <input id="toInput" type="text" placeholder="예: 소중한 친구에게" value="소중한 당신께">
+    </div>
+    <div class="field">
+      <label for="msgInput">편지 내용</label>
+      <textarea id="msgInput" placeholder="여기에 마음을 적어 보세요..."></textarea>
+    </div>
+    <div class="actions">
+      <button type="button" class="btn-main" id="copyBtn">카톡 공유 링크 복사하기</button>
+      <a class="btn-sub" id="previewBtn" href="vinyl.html" target="_blank" rel="noopener">미리 열어 보기 ↗</a>
+    </div>
+    <div class="status" id="status"></div>
+    <div class="out-box" id="outBox">
+      <div class="out-url" id="outUrl"></div>
+    </div>
+  </div>
+
+  <a class="back-link" href="index.html">← 엽서 전체 갤러리로 돌아가기</a>
+</div>
+
+<script>
+  const BASE = "https://ryu850214-tech.github.io/Ondode-card";
+  const CARDS = [
+    { slug: "piano", label: "기억한음", img: "img/piano.jpg", note: "부서진 게 아니에요.\n그저 낡고 쓰이지 않아\n구석진 골목에 조용히 놓여 있을 뿐이에요.\n\n건반 위로 떨어진 빗방울 하나가\n다시 노래가 되는 오늘 밤,\n따뜻한 크리스마스 이브 보내세요." },
+    { slug: "teacup", label: "창가의 찻잔", img: "img/teacup.jpg", note: "비 오는 창가, 조용히 식어 가던 찻잔에\n떨어진 투명한 물 한 방울처럼\n당신의 마음에도 따뜻한 파장이 번지길.\n\n오늘 밤, 이 온도가 오래 머물기를 바라요." },
+    { slug: "vinyl", label: "흐르는 기억", img: "img/vinyl.jpg", note: "오래된 레코드판의 작은 결 위에\n떨어져 튕기는 빗방울 하나.\n지나온 시간은 사라지지 않고\n조용히 음악이 되어 다시 흘러요." },
+    { slug: "eaton", label: "옹도데 시티", img: "img/eaton.jpg", note: "비 내리는 거리, 각자의 속도로 지나가는 우산들 사이.\n잠깐 멈춰 숨을 고르는 저녁이 되길 바라요.\n\n온도가 머무는 곳에서, 음악이 흐릅니다." },
+    { slug: "zigzag", label: "한 방울 파장", img: "img/zigzag.jpg", note: "사람들은 늘 불규칙 속에서 규칙을 찾지만,\n가끔은 그 틈에 떨어지는 물방울 하나가\n가장 아름다운 파장이 되기도 해요.\n\n당신의 오늘도 예쁜 파장이 되길." },
+    { slug: "overpass", label: "밤의 육교", img: "img/overpass.jpg", note: "어두운 밤, 우산 위로 고요히 떨어지는 빗소리처럼\n당신의 하루 끝에도 잔잔한 위로가 닿기를.\n\nONDoDe Station에서 마음을 담아 보냅니다." }
+  ];
+
+  const enc = (str) => {
+    const bytes = new TextEncoder().encode(str);
+    let bin = "";
+    for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+    return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  };
+
+  const params = new URLSearchParams(window.location.search);
+  let active = CARDS.find(c => c.slug === params.get("card")) || CARDS.find(c => c.slug === "vinyl");
+
+  const grid = document.getElementById("grid");
+  const toInput = document.getElementById("toInput");
+  const msgInput = document.getElementById("msgInput");
+  const previewBtn = document.getElementById("previewBtn");
+  const copyBtn = document.getElementById("copyBtn");
+  const status = document.getElementById("status");
+  const outBox = document.getElementById("outBox");
+  const outUrl = document.getElementById("outUrl");
+
+  function buildUrl() {
+    const t = toInput.value.trim();
+    const m = msgInput.value.trim();
+    const q = new URLSearchParams();
+    if (t) q.set("t", enc(t));
+    if (m) q.set("m", enc(m));
+    return `${BASE}/${active.slug}.html?${q.toString()}`;
+  }
+
+  function refresh() {
+    const url = buildUrl();
+    previewBtn.href = url;
+    outUrl.textContent = url;
+    document.querySelectorAll(".pick").forEach((el) => {
+      el.classList.toggle("active", el.dataset.slug === active.slug);
+    });
+  }
+
+  CARDS.forEach(c => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "pick";
+    b.dataset.slug = c.slug;
+    b.innerHTML = `<img src="${c.img}" alt="${c.label}"><span>${c.label}</span>`;
+    b.addEventListener("click", () => {
+      active = c;
+      msgInput.value = c.note;
+      status.textContent = "";
+      refresh();
+    });
+    grid.appendChild(b);
+  });
+
+  msgInput.value = active.note;
+  toInput.addEventListener("input", refresh);
+  msgInput.addEventListener("input", refresh);
+
+  copyBtn.addEventListener("click", async () => {
+    const url = buildUrl();
+    outBox.classList.add("show");
+    outUrl.textContent = url;
+    try {
+      await navigator.clipboard.writeText(url);
+      status.textContent = "링크가 복사됐어요! 카톡에 붙여 넣으시면 엽서 썸네일과 함께 전달돼요.";
+    } catch (e) {
+      status.textContent = "아래 주소를 길게 눌러 복사해서 카톡에 붙여 넣어 주세요!";
+    }
+  });
+
+  refresh();
+</script>
+</body>
+</html>
