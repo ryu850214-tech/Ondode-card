@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>디제로의 미소 · 새벽의 마음 · ONDoDe</title>
+<meta name="description" content="마음을 담은 엽서가 도착했어요. 눌러서 편지와 노래를 열어 보세요.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="ONDoDe">
+<meta property="og:title" content="디제로의 미소 · 새벽의 마음 — ONDoDe 전자엽서">
+<meta property="og:description" content="마음을 담은 엽서가 도착했어요. 눌러서 편지와 노래를 열어 보세요.">
+<meta property="og:url" content="https://ryu850214-tech.github.io/Ondode-card/d0smile.html">
+<meta property="og:image" content="https://ryu850214-tech.github.io/Ondode-card/img/d0smile.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="811">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="디제로의 미소 · 새벽의 마음 — ONDoDe 전자엽서">
+<meta name="twitter:description" content="마음을 담은 엽서가 도착했어요. 눌러서 편지와 노래를 열어 보세요.">
+<meta name="twitter:image" content="https://ryu850214-tech.github.io/Ondode-card/img/d0smile.jpg">
+<link rel="preconnect" href="https://cdn.jsdelivr.net">
+<link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:wght@600&family=Gaegu:wght@400;700&family=Hahmlet:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg-top: #18202b; --bg-mid: #232d3b; --bg-bot: #151b24;
+    --paper: #fcfaf6; --paper-edge: #e7e1d6;
+    --ink: #2a2e36; --ink-soft: #6c727e; --ink-muted: #9398a3;
+    --peach: #ffc698; --rose: #ff86b8; --lav: #b890ff; --sky: #70deff;
+    --shadow-card: 0 26px 60px rgba(0,0,0,0.48), 0 4px 14px rgba(0,0,0,0.28);
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; padding: 0; min-height: 100%;
+    font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
+    background: linear-gradient(170deg, var(--bg-top) 0%, var(--bg-mid) 52%, var(--bg-bot) 100%);
+    color: #f3f1ec; overflow-x: hidden;
+  }
+  body {
+    position: relative; display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    padding: 28px 16px calc(40px + env(safe-area-inset-bottom));
+  }
+  #rainCanvas {
+    position: fixed; inset: 0; width: 100%; height: 100%;
+    pointer-events: none; opacity: 0.42; z-index: 0;
+  }
+  .wrap {
+    position: relative; z-index: 1; width: 100%; max-width: 780px;
+    display: flex; flex-direction: column; align-items: center; gap: 18px;
+  }
+  header { display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center; }
+  .brand {
+    font-family: 'Bodoni Moda', Georgia, serif; font-size: 28px; font-weight: 600;
+    letter-spacing: 0.04em; text-decoration: none;
+    background: linear-gradient(90deg, var(--peach), var(--rose), var(--lav), var(--sky));
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  .card-name {
+    font-family: 'Hahmlet', 'Pretendard', serif; font-size: 17px;
+    color: rgba(243,241,236,0.92); letter-spacing: 0.02em;
+  }
+  .stage { width: 100%; perspective: 1600px; cursor: pointer; }
+  .card-3d {
+    position: relative; width: 100%; aspect-ratio: 148 / 100;
+    transform-style: preserve-3d;
+    transition: transform 0.78s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .card-3d.flipped { transform: rotateY(180deg); }
+  .face {
+    position: absolute; inset: 0; width: 100%; height: 100%;
+    backface-visibility: hidden; -webkit-backface-visibility: hidden;
+    border-radius: 10px; overflow: hidden; box-shadow: var(--shadow-card); background: var(--paper);
+  }
+  .face-front img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .face-back {
+    transform: rotateY(180deg); background: var(--paper); color: var(--ink);
+    border: 1px solid var(--paper-edge); padding: 4.5% 4.8%;
+    display: grid; grid-template-columns: 1.18fr 1px 0.92fr; gap: 0 3.6%;
+    cursor: default;
+  }
+  .divider {
+    background: linear-gradient(to bottom, transparent 0%, #dcd5c8 12%, #dcd5c8 88%, transparent 100%);
+    height: 100%;
+  }
+  .back-left { display: flex; flex-direction: column; min-width: 0; height: 100%; gap: 8px; }
+  .back-note-label {
+    font-size: 11px; color: var(--ink-muted);
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .back-note-label button {
+    appearance: none; border: none; background: transparent; color: var(--ink-soft);
+    font-size: 11px; cursor: pointer; padding: 3px 6px; border-radius: 6px; font-family: inherit;
+  }
+  .note-text {
+    flex: 1; width: 100%; color: #2b303a;
+    font-family: 'Gaegu', 'Pretendard', sans-serif;
+    font-size: clamp(16px, 2.5vw, 23px); line-height: 1.55;
+    white-space: pre-wrap; overflow-y: auto; padding: 4px 2px;
+  }
+  .back-right { display: flex; flex-direction: column; justify-content: space-between; min-width: 0; height: 100%; gap: 8px; }
+  .stamp-row { display: flex; justify-content: flex-end; align-items: flex-start; gap: 8px; }
+  .postmark {
+    text-align: right; font-size: clamp(9px, 1.3vw, 11px); line-height: 1.35;
+    color: var(--ink-soft); letter-spacing: 0.06em; padding-top: 2px;
+  }
+  .stamp {
+    width: clamp(44px, 7vw, 62px); aspect-ratio: 4 / 5;
+    border: 1.5px dashed #b9b1a3; border-radius: 3px;
+    background: linear-gradient(145deg, rgba(255,198,152,0.22), rgba(184,144,255,0.20), rgba(112,222,255,0.22));
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    font-size: clamp(8px, 1.2vw, 10px); font-weight: 700; color: #5b5e68; line-height: 1.2; text-align: center;
+  }
+  .to-box {
+    display: flex; flex-direction: column; gap: 2px;
+    border-bottom: 1px solid #d9d2c5; padding-bottom: 4px;
+  }
+  .to-box span { font-size: 11px; color: var(--ink-muted); letter-spacing: 0.06em; }
+  .to-box strong { font-family: 'Hahmlet', serif; font-size: clamp(13px, 2vw, 16px); font-weight: 500; }
+  .track-card {
+    background: rgba(42,46,54,0.05); border: 1px solid rgba(42,46,54,0.10);
+    border-radius: 8px; padding: 9px 11px; display: flex; flex-direction: column; gap: 4px;
+  }
+  .track-title { font-size: clamp(11px, 1.6vw, 13px); font-weight: 700; color: var(--ink); }
+  .track-link {
+    display: inline-flex; align-items: center; gap: 6px; text-decoration: none;
+    color: #2b5073; font-size: clamp(11px, 1.5vw, 12px); font-weight: 600;
+  }
+  .track-link:hover { text-decoration: underline; }
+  .back-brand { font-size: clamp(9px, 1.3vw, 11px); color: var(--ink-muted); text-align: right; }
+  .controls { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px; }
+  .btn-flip {
+    appearance: none; border: none; border-radius: 999px; padding: 13px 28px; min-height: 44px;
+    font-family: inherit; font-size: 14px; font-weight: 600; color: #18202b;
+    background: linear-gradient(95deg, var(--peach) 0%, var(--rose) 52%, var(--sky) 100%);
+    cursor: pointer; box-shadow: 0 8px 22px rgba(255,134,184,0.28);
+    transition: transform 0.14s ease;
+  }
+  .btn-flip:active { transform: scale(0.96); }
+  .btn-sub {
+    display: inline-flex; align-items: center; justify-content: center; min-height: 44px;
+    padding: 10px 18px; border-radius: 999px; border: 1px solid rgba(255,255,255,0.22);
+    background: rgba(255,255,255,0.08); color: #f3f1ec; text-decoration: none; font-size: 13px;
+  }
+  .hint { font-size: 12px; color: rgba(243,241,236,0.65); text-align: center; line-height: 1.5; }
+</style>
+</head>
+<body>
+<canvas id="rainCanvas"></canvas>
+<div class="wrap">
+  <header>
+    <div class="brand">ONDoDe</div>
+    <div class="card-name">디제로의 미소 · 새벽의 마음</div>
+  </header>
+
+  <div class="stage" id="cardStage">
+    <div class="card-3d" id="card3d">
+      <div class="face face-front">
+        <img src="img/d0smile.jpg" alt="디제로의 미소 · 새벽의 마음">
+      </div>
+      <div class="face face-back" id="faceBack">
+        <div class="back-left">
+          <div class="back-note-label">
+            <span>디제로의 미소 · 새벽의 마음</span>
+            <button type="button" id="flipBackBtn">앞면 보기</button>
+          </div>
+          <div class="note-text">새벽이 오는 골목 끝에서
+돌아보며 웃어 주던 그 미소처럼,
+당신의 오늘에도 다정한 온기가 머물기를.
+
+너무 사랑해서 모나고 서툴렀던 마음도
+이제는 편지가 되어 닿을 수 있기를 바라요.</div>
+        </div>
+        <div class="divider"></div>
+        <div class="back-right">
+          <div class="stamp-row">
+            <div class="postmark">ONDoDe<br>2026.12.26<br>SEOUL · RAIN</div>
+            <div class="stamp">ON<br>Do<br>De</div>
+          </div>
+          <div class="to-box">
+            <span>To.</span>
+            <strong>소중한 당신께</strong>
+          </div>
+          <div class="track-card">
+            <div class="track-title">Heart at Dawn — D₀ (Official MV)</div>
+            <a class="track-link" href="https://youtu.be/y38MFgbe3fw" target="_blank" rel="noopener">YouTube에서 함께 듣기 ↗</a>
+          </div>
+          <div class="back-brand">ONDoDe · 온도의 머무름</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="controls">
+    <button type="button" class="btn-flip" id="toggleFlipBtn">뒷면 편지 뒤집어 보기</button>
+    <a class="btn-sub" href="https://youtu.be/y38MFgbe3fw" target="_blank" rel="noopener">노래 바로 듣기 ↗</a>
+  </div>
+  <div class="hint">엽서를 톡 누르면 앞·뒷면이 뒤집혀요</div>
+</div>
+
+<script>
+  const card3d = document.getElementById("card3d");
+  const cardStage = document.getElementById("cardStage");
+  const faceBack = document.getElementById("faceBack");
+  const toggleFlipBtn = document.getElementById("toggleFlipBtn");
+  const flipBackBtn = document.getElementById("flipBackBtn");
+  let isFlipped = false;
+  function toggleFlip() {
+    isFlipped = !isFlipped;
+    card3d.classList.toggle("flipped", isFlipped);
+    toggleFlipBtn.textContent = isFlipped ? "앞면 그림 다시 보기" : "뒷면 편지 뒤집어 보기";
+  }
+  cardStage.addEventListener("click", (e) => {
+    if (faceBack.contains(e.target) && e.target !== faceBack) return;
+    toggleFlip();
+  });
+  toggleFlipBtn.addEventListener("click", toggleFlip);
+  flipBackBtn.addEventListener("click", (e) => { e.stopPropagation(); toggleFlip(); });
+
+
+  // Read custom ?t= (To.) and ?m= (Message) from URL hash/query (UTF-8 safe base64url)
+  (function applyCustomLetter() {
+    try {
+      const p = new URLSearchParams(window.location.search);
+      const dec = (s) => {
+        s = s.replace(/-/g, '+').replace(/_/g, '/');
+        while (s.length % 4) s += '=';
+        const bin = atob(s);
+        const bytes = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+        return new TextDecoder('utf-8').decode(bytes);
+      };
+      const t = p.get('t');
+      const m = p.get('m');
+      if (t) {
+        const el = document.querySelector('.to-box strong');
+        if (el) el.textContent = dec(t);
+      }
+      if (m) {
+        const el = document.querySelector('.note-text');
+        if (el) el.textContent = dec(m);
+      }
+    } catch (e) {}
+  })();
+
+  const canvas = document.getElementById("rainCanvas");
+  const ctx = canvas.getContext("2d");
+  let drops = [];
+  function resizeRain() {
+    canvas.width = window.innerWidth; canvas.height = window.innerHeight;
+    drops = Array.from({ length: Math.min(70, Math.floor(window.innerWidth / 14)) }, () => ({
+      x: Math.random() * canvas.width, y: Math.random() * canvas.height,
+      len: 14 + Math.random() * 20, speed: 2.2 + Math.random() * 3.0, alpha: 0.08 + Math.random() * 0.16
+    }));
+  }
+  function drawRain() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    for (const d of drops) {
+      ctx.strokeStyle = `rgba(210, 226, 248, ${d.alpha})`;
+      ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(d.x, d.y); ctx.lineTo(d.x - 1.5, d.y + d.len); ctx.stroke();
+      d.y += d.speed; d.x -= 0.25;
+      if (d.y > canvas.height) { d.y = -d.len; d.x = Math.random() * canvas.width; }
+    }
+    requestAnimationFrame(drawRain);
+  }
+  window.addEventListener("resize", resizeRain); resizeRain(); drawRain();
+</script>
+</body>
+</html>
