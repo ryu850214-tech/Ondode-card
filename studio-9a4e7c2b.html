@@ -96,6 +96,11 @@
   .chip.is-default .chip-def { display: inline-block; }
   .track-hint { margin-top: 8px; font-size: 12px; line-height: 1.5; color: rgba(243,241,236,0.7); min-height: 18px; word-break: keep-all; }
   .track-hint b { color: #ffc698; font-weight: 600; }
+  @media (max-width: 600px) {
+    .chips { gap: 6px; }
+    .chip { font-size: 12px; padding: 7px 11px; min-height: 38px; gap: 5px; }
+    .chip-def { font-size: 9px; padding: 2px 5px; }
+  }
 </style>
 </head>
 <body>
