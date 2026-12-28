@@ -85,17 +85,20 @@
   .back-left { display: flex; flex-direction: column; min-width: 0; height: 100%; gap: 8px; }
   .back-note-label {
     font-size: 11px; color: var(--ink-muted);
-    display: flex; justify-content: space-between; align-items: center;
+    display: flex; justify-content: space-between; align-items: center; gap: 8px;
   }
+  .back-note-label span { word-break: keep-all; }
   .back-note-label button {
     appearance: none; border: none; background: transparent; color: var(--ink-soft);
     font-size: 11px; cursor: pointer; padding: 3px 6px; border-radius: 6px; font-family: inherit;
+    white-space: nowrap; flex-shrink: 0;
   }
   .note-text {
     flex: 1; width: 100%; color: #2b303a;
     font-family: 'Gaegu', 'Pretendard', sans-serif;
     font-size: clamp(16px, 2.5vw, 23px); line-height: 1.55;
     white-space: pre-wrap; overflow-y: auto; padding: 4px 2px;
+    word-break: keep-all; overflow-wrap: break-word;
   }
   .back-right { display: flex; flex-direction: column; justify-content: space-between; min-width: 0; height: 100%; gap: 8px; }
   .stamp-row { display: flex; justify-content: flex-end; align-items: flex-start; gap: 8px; }
@@ -120,7 +123,7 @@
     background: rgba(42,46,54,0.05); border: 1px solid rgba(42,46,54,0.10);
     border-radius: 8px; padding: 9px 11px; display: flex; flex-direction: column; gap: 4px;
   }
-  .track-title { font-size: clamp(11px, 1.6vw, 13px); font-weight: 700; color: var(--ink); }
+  .track-title { font-size: clamp(11px, 1.6vw, 13px); font-weight: 700; color: var(--ink); word-break: keep-all; }
   .track-link {
     display: inline-flex; align-items: center; gap: 6px; text-decoration: none;
     color: #2b5073; font-size: clamp(11px, 1.5vw, 12px); font-weight: 600;
@@ -142,6 +145,58 @@
     background: rgba(255,255,255,0.08); color: #f3f1ec; text-decoration: none; font-size: 13px;
   }
   .hint { font-size: 12px; color: rgba(243,241,236,0.65); text-align: center; line-height: 1.5; }
+
+  /* 모바일: 엽서 뒷면이 글 전체를 담도록 세로로 자연스럽게 늘어나는 단일 컬럼 */
+  @media (max-width: 600px) {
+    body { justify-content: flex-start; padding: 22px 14px calc(34px + env(safe-area-inset-bottom)); }
+    .wrap { max-width: 460px; gap: 14px; }
+    header { gap: 3px; }
+    .brand { font-size: 25px; }
+    .card-name {
+      font-size: clamp(12.5px, 3.6vw, 15px); line-height: 1.4;
+      white-space: nowrap; word-break: keep-all;
+    }
+    .stage { perspective: none; cursor: default; }
+    .card-3d, .card-3d.flipped {
+      aspect-ratio: auto; transform: none; transition: none; transform-style: flat;
+    }
+    .face {
+      position: relative; inset: auto; width: 100%; height: auto;
+      backface-visibility: visible; -webkit-backface-visibility: visible;
+      border-radius: 14px;
+    }
+    .card-3d:not(.flipped) .face-back { display: none; }
+    .card-3d.flipped .face-front { display: none; }
+    .face-front { aspect-ratio: 148 / 100; }
+    .face-front img { height: 100%; }
+    .face-back {
+      display: flex; flex-direction: column; gap: 13px;
+      padding: 18px 18px 16px; transform: none; overflow: visible;
+    }
+    .divider { display: none; }
+    .back-left, .back-right { display: contents; }
+    .back-note-label { order: 1; font-size: 11.5px; gap: 10px; align-items: center; }
+    .back-note-label span { line-height: 1.35; }
+    .back-note-label button {
+      font-size: 11.5px; padding: 6px 10px; border: 1px solid #d9d2c5; border-radius: 999px;
+      background: rgba(42,46,54,0.04); color: var(--ink);
+    }
+    .stamp-row { order: 2; justify-content: space-between; align-items: center; gap: 12px; }
+    .postmark { font-size: 11px; line-height: 1.45; padding-top: 0; text-align: left; }
+    .stamp { width: 50px; font-size: 9px; }
+    .to-box { order: 3; gap: 3px; padding-bottom: 8px; }
+    .to-box span { font-size: 11px; }
+    .to-box strong { font-size: 17px; }
+    .note-text {
+      order: 4; flex: none; overflow: visible; padding: 2px 0 4px;
+      font-size: 20px; line-height: 1.72; word-break: keep-all;
+    }
+    .track-card { order: 5; padding: 12px 14px; gap: 8px; border-radius: 10px; }
+    .track-title { font-size: 14px; line-height: 1.45; }
+    .track-link { font-size: 13px; min-height: 34px; }
+    .back-brand { order: 6; font-size: 11px; text-align: center; }
+    .btn-sub { font-size: 13px; }
+  }
 </style>
 </head>
 <body>
