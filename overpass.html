@@ -256,7 +256,16 @@ ONDoDe Station에서 마음을 담아 보냅니다.</div>
   flipBackBtn.addEventListener("click", (e) => { e.stopPropagation(); toggleFlip(); });
 
 
-  // Read custom ?t= (To.) and ?m= (Message) from URL hash/query (UTF-8 safe base64url)
+  // Selectable ONDoDe track presets (?s=d0|dawn|bach|jazz|all)
+  const TRACK_PRESETS = {
+    d0:   { html: `[365:365 / <span class="nowrap">Stability 0.0]</span> — D₀`, url: "https://youtu.be/jZtwqGKDsqU" },
+    dawn: { html: `Heart at Dawn — D₀ <span class="nowrap">(Official MV)</span>`, url: "https://youtu.be/y38MFgbe3fw" },
+    bach: { html: `Bach's Song (바흐의 노래) — ONDoDe <span class="nowrap">(Official MV)</span>`, url: "https://youtu.be/K_lKHBSJb5k" },
+    jazz: { html: `22세기 바흐가 춤추는 재즈`, url: "https://youtu.be/hy859ancB7E" },
+    all:  { html: `ONDoDe 4곡 모음집 <span class="nowrap">(11:16)</span>`, url: "https://youtu.be/nRLEZ9NoZeE" }
+  };
+
+  // Read custom ?t= (To.), ?m= (Message) and ?s= (Track) from URL query (UTF-8 safe base64url)
   (function applyCustomLetter() {
     try {
       const p = new URLSearchParams(window.location.search);
@@ -277,6 +286,13 @@ ONDoDe Station에서 마음을 담아 보냅니다.</div>
       if (m) {
         const el = document.querySelector('.note-text');
         if (el) el.textContent = dec(m);
+      }
+      const s = p.get('s');
+      const tr = s && Object.prototype.hasOwnProperty.call(TRACK_PRESETS, s) ? TRACK_PRESETS[s] : null;
+      if (tr) {
+        const titleEl = document.querySelector('.track-card .track-title');
+        if (titleEl) titleEl.innerHTML = tr.html;
+        document.querySelectorAll('.track-card .track-link, .controls .btn-sub').forEach((a) => { a.href = tr.url; });
       }
     } catch (e) {}
   })();
