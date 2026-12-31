@@ -63,10 +63,13 @@
     background: linear-gradient(95deg, #ffc698 0%, #ff86b8 52%, #70deff 100%);
   }
   .btn-sub {
-    min-height: 48px; padding: 0 20px; border-radius: 999px; border: 1px solid rgba(255,255,255,0.24);
+    appearance: none; min-height: 48px; padding: 0 20px; border-radius: 999px; border: 1px solid rgba(255,255,255,0.24);
     background: rgba(255,255,255,0.08); color: #f3f1ec; font-family: inherit; font-size: 14px;
     text-decoration: none; display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
   }
+  .btn-sub[hidden] { display: none; }
+  .edit-note { display: none; font-size: 12.5px; line-height: 1.5; color: rgba(184,232,255,0.92); word-break: keep-all; }
+  .edit-note.show { display: block; }
   .out-box {
     display: none; flex-direction: column; gap: 8px;
     background: rgba(0,0,0,0.28); border: 1px solid rgba(112,222,255,0.35);
@@ -122,7 +125,8 @@
   </div>
 
   <div class="panel">
-    <div class="step-label">3. 편지 쓰기</div>
+    <div class="step-label" id="step3Label">3. 편지 쓰기</div>
+    <div class="edit-note" id="editNote">받은 엽서를 그대로 불러왔어요. 문구·받는 사람·노래를 고친 뒤 아래에서 새 링크를 복사해 다시 보내 보세요.</div>
     <div class="field">
       <label for="toInput">받는 사람 (To.)</label>
       <input id="toInput" type="text" placeholder="예: 소중한 친구에게" value="소중한 당신께">
@@ -133,6 +137,7 @@
     </div>
     <div class="actions">
       <button type="button" class="btn-main" id="copyBtn">카톡 공유 링크 복사하기</button>
+      <button type="button" class="btn-sub" id="shareBtn" hidden>공유하기</button>
       <a class="btn-sub" id="previewBtn" href="vinyl.html" target="_blank" rel="noopener">미리 열어 보기 ↗</a>
     </div>
     <div class="track-row">연결 곡 · <a id="trackLink" href="https://youtu.be/jZtwqGKDsqU" target="_blank" rel="noopener">[365:365 / Stability 0.0] — D₀ ↗</a></div>
@@ -153,7 +158,7 @@
   const CARDS = [
     { slug: "piano", label: "기억한음", img: "img/piano.jpg", track: "[365:365 / Stability 0.0] — D₀", trackUrl: "https://youtu.be/jZtwqGKDsqU", note: "부서진 게 아니에요.\n그저 낡고 쓰이지 않아\n구석진 골목에 조용히 놓여 있을 뿐이에요.\n\n건반 위로 떨어진 빗방울 하나가\n다시 노래가 되는 오늘 밤,\n따뜻한 크리스마스 이브 보내세요." },
     { slug: "teacup", label: "창가의 찻잔", img: "img/teacup.jpg", track: "[365:365 / Stability 0.0] — D₀", trackUrl: "https://youtu.be/jZtwqGKDsqU", note: "비 오는 창가, 조용히 식어 가던 찻잔에\n떨어진 투명한 물 한 방울처럼\n당신의 마음에도 따뜻한 파장이 번지길.\n\n오늘 밤, 이 온도가 오래 머물기를 바라요." },
-    { slug: "vinyl", label: "흐르는 기억", img: "img/vinyl.jpg", track: "[365:365 / Stability 0.0] — D₀", trackUrl: "https://youtu.be/jZtwqGKDsqU", note: "오래된 레코드판의 작은 결 위에\n떨어져 튕기는 빗방울 하나.\n지나온 시간은 사라지지 않고\n조용히 음악이 되어 다시 흘러요." },
+    { slug: "vinyl", label: "흐르는 기억", img: "img/vinyl.jpg", track: "[365:365 / Stability 0.0] — D₀", trackUrl: "https://youtu.be/jZtwqGKDsqU", note: "오래된 레코드판의 작은 결 위에\n톡, 떨어져 튕기는 빗방울 하나.\n지나온 시간은 사라지지 않고\n조용히 음악이 되어 다시 흘러요." },
     { slug: "eaton", label: "옹도데 시티", img: "img/eaton.jpg", track: "[365:365 / Stability 0.0] — D₀", trackUrl: "https://youtu.be/jZtwqGKDsqU", note: "비 내리는 거리, 각자의 속도로 지나가는 우산들 사이.\n잠깐 멈춰 숨을 고르는 저녁이 되길 바라요.\n\n온도가 머무는 곳에서, 음악이 흐릅니다." },
     { slug: "zigzag", label: "한 방울 파장", img: "img/zigzag.jpg", track: "[365:365 / Stability 0.0] — D₀", trackUrl: "https://youtu.be/jZtwqGKDsqU", note: "사람들은 늘 불규칙 속에서 규칙을 찾지만,\n가끔은 그 틈에 떨어지는 물방울 하나가\n가장 아름다운 파장이 되기도 해요.\n\n당신의 오늘도 예쁜 파장이 되길." },
     { slug: "overpass", label: "밤의 육교", img: "img/overpass.jpg", track: "[365:365 / Stability 0.0] — D₀", trackUrl: "https://youtu.be/jZtwqGKDsqU", note: "어두운 밤, 우산 위로 고요히 떨어지는 빗소리처럼\n당신의 하루 끝에도 잔잔한 위로가 닿기를.\n\nONDoDe Station에서 마음을 담아 보냅니다." },
@@ -181,8 +186,22 @@
   };
 
   const params = new URLSearchParams(window.location.search);
+  const safeDec = (s) => {
+    try {
+      s = s.replace(/-/g, '+').replace(/_/g, '/');
+      while (s.length % 4) s += '=';
+      const bin = atob(s);
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      return new TextDecoder('utf-8').decode(bytes);
+    } catch (e) { return ""; }
+  };
   let active = CARDS.find(c => c.slug === params.get("card")) || CARDS.find(c => c.slug === "vinyl");
-  let track = defaultTrackOf(active);
+  // 받은 엽서에서 넘어온 곡(?s=)이 있으면 그 곡을, 없으면 이 엽서의 기본 곡을 고른 상태로 시작
+  let track = TRACKS.find(t => t.code === params.get("s")) || defaultTrackOf(active);
+  const prefillTo = params.get("t") ? safeDec(params.get("t")) : "";
+  const prefillMsg = params.get("m") ? safeDec(params.get("m")) : "";
+  let msgTouched = !!prefillMsg;
 
   const grid = document.getElementById("grid");
   const toInput = document.getElementById("toInput");
@@ -195,6 +214,7 @@
   const outUrl = document.getElementById("outUrl");
   const trackChips = document.getElementById("trackChips");
   const trackHint = document.getElementById("trackHint");
+  const shareBtn = document.getElementById("shareBtn");
 
   function buildUrl() {
     const t = toInput.value.trim();
@@ -239,9 +259,11 @@
     b.dataset.slug = c.slug;
     b.innerHTML = `<img src="${c.img}" alt="${c.label}"><span>${c.label}</span>`;
     b.addEventListener("click", () => {
+      // 손대지 않은 기본 문구일 때만 새 엽서의 기본 문구로 바꾸고, 고쳐 쓴 편지는 지우지 않는다
+      const keepLetter = msgTouched && msgInput.value !== active.note;
       active = c;
       track = defaultTrackOf(c);
-      msgInput.value = c.note;
+      if (!keepLetter) { msgInput.value = c.note; msgTouched = false; }
       status.textContent = "";
       renderTracks();
       refresh();
@@ -264,10 +286,32 @@
     trackChips.appendChild(b);
   });
 
-  msgInput.value = active.note;
+  msgInput.value = prefillMsg || active.note;
+  if (prefillTo) toInput.value = prefillTo;
+  if (prefillTo || prefillMsg) {
+    document.getElementById("step3Label").textContent = "3. 받은 편지 고쳐 쓰기";
+    document.getElementById("editNote").classList.add("show");
+  }
   renderTracks();
   toInput.addEventListener("input", refresh);
-  msgInput.addEventListener("input", refresh);
+  msgInput.addEventListener("input", () => { msgTouched = true; refresh(); });
+
+  if (shareBtn && typeof navigator.share === "function") {
+    shareBtn.hidden = false;
+    shareBtn.addEventListener("click", async () => {
+      const url = buildUrl();
+      try {
+        await navigator.share({
+          title: "ONDoDe 전자엽서",
+          text: "마음을 담은 엽서가 도착했어요. 눌러서 편지와 노래를 열어 보세요.",
+          url
+        });
+        status.textContent = "공유 창을 열었어요.";
+      } catch (e) {
+        if (e && e.name !== "AbortError") status.textContent = "공유를 열지 못했어요. 링크 복사를 이용해 주세요.";
+      }
+    });
+  }
 
   copyBtn.addEventListener("click", async () => {
     const url = buildUrl();

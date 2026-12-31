@@ -183,6 +183,28 @@
     .btn-sub { padding: 9px 14px; font-size: 12px; }
     .hint { font-size: 11px; }
   }
+
+  /* 받은 엽서에서 바로 답장·수정하거나 다른 엽서를 고르는 보조 버튼 */
+  .aux-bar {
+    width: 100%; max-width: 440px; display: flex; flex-wrap: wrap; align-items: center; justify-content: center;
+    gap: 8px; margin-top: 2px; padding-top: 14px; border-top: 1px solid rgba(255,255,255,0.10);
+  }
+  .btn-aux {
+    display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+    min-height: 38px; padding: 8px 15px; border-radius: 999px;
+    border: 1px solid rgba(255,255,255,0.16); background: rgba(255,255,255,0.05);
+    color: rgba(243,241,236,0.86); text-decoration: none; font-size: 12.5px; line-height: 1.2;
+    letter-spacing: -0.01em; white-space: nowrap;
+    transition: border-color 0.16s ease, background 0.16s ease, color 0.16s ease;
+  }
+  .btn-aux:hover, .btn-aux:focus-visible { border-color: rgba(255,198,152,0.5); background: rgba(255,198,152,0.10); color: #fff; }
+  .btn-aux-edit { border-color: rgba(255,198,152,0.38); background: rgba(255,198,152,0.07); color: #ffd9bd; }
+  .btn-aux .ico { font-size: 13px; line-height: 1; }
+  @media (max-width: 600px) {
+    .aux-bar { gap: 6px; padding-top: 11px; }
+    .btn-aux { min-height: 36px; padding: 7px 12px; font-size: 11.5px; gap: 4px; }
+    .btn-aux .ico { font-size: 12px; }
+  }
 </style>
 </head>
 <body>
@@ -235,6 +257,11 @@
     <a class="btn-sub" href="https://youtu.be/K_lKHBSJb5k" target="_blank" rel="noopener">노래 바로 듣기 ↗</a>
   </div>
   <div class="hint">엽서를 톡 누르면 앞·뒷면이 뒤집혀요</div>
+
+  <div class="aux-bar" aria-label="엽서 이어 쓰기">
+    <a class="btn-aux btn-aux-edit" id="replyEditBtn" href="studio-9a4e7c2b.html?card=ondelight"><span class="ico" aria-hidden="true">✎</span>이 엽서로 답장·수정하기</a>
+    <a class="btn-aux" href="index.html"><span class="ico" aria-hidden="true">✉</span>다른 엽서 고르기</a>
+  </div>
 </div>
 
 <script>
@@ -295,6 +322,21 @@
         if (titleEl) titleEl.innerHTML = tr.html;
         document.querySelectorAll('.track-card .track-link, .controls .btn-sub').forEach((a) => { a.href = tr.url; });
       }
+    } catch (e) {}
+  })();
+
+  // 받은 엽서의 현재 내용(받는 사람·편지·곡)을 그대로 스튜디오로 넘겨 답장·수정으로 이어 준다
+  (function wireReplyEdit() {
+    try {
+      const p = new URLSearchParams(window.location.search);
+      const q = new URLSearchParams();
+      q.set('card', 'ondelight');
+      const t = p.get('t'), m = p.get('m'), s = p.get('s');
+      if (t) q.set('t', t);
+      if (m) q.set('m', m);
+      if (s && Object.prototype.hasOwnProperty.call(TRACK_PRESETS, s)) q.set('s', s);
+      const el = document.getElementById('replyEditBtn');
+      if (el) el.href = 'studio-9a4e7c2b.html?' + q.toString();
     } catch (e) {}
   })();
 
