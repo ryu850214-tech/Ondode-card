@@ -146,7 +146,10 @@
 </div>
 
 <script>
-  const BASE = "https://ryu850214-tech.github.io/Ondode-card";
+  // 열린 주소 기준으로 링크를 만든다 — card.ondode.com 이면 도메인 루트, github.io/Ondode-card 이면 저장소 경로
+  const BASE = /\.github\.io$/i.test(window.location.hostname)
+    ? `${window.location.origin}/Ondode-card`
+    : window.location.origin;
   const CARDS = [
     { slug: "piano", label: "기억한음", img: "img/piano.jpg", track: "[365:365 / Stability 0.0] — D₀", trackUrl: "https://youtu.be/jZtwqGKDsqU", note: "부서진 게 아니에요.\n그저 낡고 쓰이지 않아\n구석진 골목에 조용히 놓여 있을 뿐이에요.\n\n건반 위로 떨어진 빗방울 하나가\n다시 노래가 되는 오늘 밤,\n따뜻한 크리스마스 이브 보내세요." },
     { slug: "teacup", label: "창가의 찻잔", img: "img/teacup.jpg", track: "[365:365 / Stability 0.0] — D₀", trackUrl: "https://youtu.be/jZtwqGKDsqU", note: "비 오는 창가, 조용히 식어 가던 찻잔에\n떨어진 투명한 물 한 방울처럼\n당신의 마음에도 따뜻한 파장이 번지길.\n\n오늘 밤, 이 온도가 오래 머물기를 바라요." },
