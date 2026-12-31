@@ -286,12 +286,14 @@
   flipBackBtn.addEventListener("click", (e) => { e.stopPropagation(); toggleFlip(); });
 
 
-  // Selectable ONDoDe track presets (?s=d0|dawn|bach|jazz|all)
+  // Selectable ONDoDe track presets (?s=d0|dawn|bach|jazz|zaigle|redlight|all)
   const TRACK_PRESETS = {
     d0:   { html: `[365:365 / <span class="nowrap">Stability 0.0]</span> — D₀`, url: "https://youtu.be/jZtwqGKDsqU" },
     dawn: { html: `Heart at Dawn — D₀ <span class="nowrap">(Official MV)</span>`, url: "https://youtu.be/y38MFgbe3fw" },
     bach: { html: `Bach's Song (바흐의 노래) — ONDoDe <span class="nowrap">(Official MV)</span>`, url: "https://youtu.be/K_lKHBSJb5k" },
     jazz: { html: `22세기 바흐가 춤추는 재즈`, url: "https://youtu.be/hy859ancB7E" },
+    zaigle:   { html: `Roasting Music on the Zaigle — ONDoDe <span class="nowrap">(Official MV)</span>`, url: "https://youtu.be/6A2tyKTa5rw" },
+    redlight: { html: `Waiting at the Red Light (신호대기중) — D₀ &amp; Bach <span class="nowrap">| ONDoDe</span> <span class="nowrap">(Official MV)</span>`, url: "https://youtu.be/Ivql_SFm1qA" },
     all:  { html: `ONDoDe 4곡 모음집 <span class="nowrap">(11:16)</span>`, url: "https://youtu.be/nRLEZ9NoZeE" }
   };
 
