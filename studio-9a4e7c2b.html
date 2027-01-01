@@ -104,6 +104,27 @@
     .chip { font-size: 12px; padding: 7px 11px; min-height: 38px; gap: 5px; }
     .chip-def { font-size: 9px; padding: 2px 5px; }
   }
+
+  /* 열람 방식 (🔓 누구나 열기 / 🔒 비밀번호 잠금) */
+  .seg { display: flex; gap: 8px; }
+  .seg-btn {
+    appearance: none; flex: 1; min-height: 46px; padding: 10px 10px; border-radius: 12px;
+    border: 1.5px solid rgba(255,255,255,0.16); background: rgba(255,255,255,0.06);
+    color: rgba(243,241,236,0.82); font-family: inherit; font-size: 13.5px; font-weight: 600;
+    cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    transition: border-color 0.16s ease, background 0.16s ease, color 0.16s ease;
+  }
+  .seg-btn:hover { border-color: rgba(255,198,152,0.55); }
+  .seg-btn.active { border-color: #ffc698; background: rgba(255,198,152,0.16); color: #fff; box-shadow: 0 6px 18px rgba(255,198,152,0.14); }
+  .seg-sub { font-size: 10px; font-weight: 700; color: #18202b; background: #ffc698; border-radius: 999px; padding: 2px 6px; line-height: 1.2; }
+  .lock-panel { display: flex; flex-direction: column; gap: 10px; margin-top: 10px; }
+  .lock-panel[hidden] { display: none; }
+  .lock-note { font-size: 12.5px; line-height: 1.55; color: rgba(184,232,255,0.92); word-break: keep-all; }
+  .lock-tip { font-size: 12.5px; line-height: 1.5; color: #ffc698; word-break: keep-all; }
+  .lock-tip[hidden] { display: none; }
+  @media (max-width: 600px) {
+    .seg-btn { font-size: 12.5px; padding: 9px 8px; }
+  }
 </style>
 </head>
 <body>
@@ -135,6 +156,24 @@
       <label for="msgInput">편지 내용</label>
       <textarea id="msgInput" placeholder="여기에 마음을 적어 보세요..."></textarea>
     </div>
+    <div class="field">
+      <div class="step-label" style="margin-bottom:0">열람 방식</div>
+      <div class="seg" role="radiogroup" aria-label="열람 방식">
+        <button type="button" class="seg-btn active" id="modeOpen" role="radio" aria-checked="true">🔓 누구나 열기 <span class="seg-sub">기본</span></button>
+        <button type="button" class="seg-btn" id="modeLock" role="radio" aria-checked="false">🔒 비밀번호 잠금</button>
+      </div>
+      <div class="lock-panel" id="lockPanel" hidden>
+        <div class="field">
+          <label for="pwInput">비밀번호</label>
+          <input id="pwInput" type="text" placeholder="예: 2027 또는 하윤" autocomplete="off" autocapitalize="off" spellcheck="false">
+        </div>
+        <div class="field">
+          <label for="hintInput">힌트 (선택)</label>
+          <input id="hintInput" type="text" placeholder="예: 우리 처음 만난 날">
+        </div>
+        <div class="lock-note">🔐 링크에는 편지 제목·받는 사람·내용이 비밀번호로 암호화되어 담겨요. 비밀번호를 아는 사람만 열 수 있어요.</div>
+      </div>
+    </div>
     <div class="actions">
       <button type="button" class="btn-main" id="copyBtn">카톡 공유 링크 복사하기</button>
       <button type="button" class="btn-sub" id="shareBtn" hidden>공유하기</button>
@@ -144,6 +183,7 @@
     <div class="status" id="status"></div>
     <div class="out-box" id="outBox">
       <div class="out-url" id="outUrl"></div>
+      <div class="lock-tip" id="lockTip" hidden>💬 카카오톡에 비밀번호는 따로 알려 주세요</div>
     </div>
   </div>
 
@@ -186,6 +226,27 @@
     for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
     return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
   };
+  const b64u = (bytes) => {
+    let bin = "";
+    for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+    return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  };
+  // 🔒 선택형 비밀번호 잠금: PBKDF2(SHA-256) + AES-GCM — 수신자 페이지 decryptLetter()와 같은 형식
+  const PBKDF2_ITER = 150000;
+  async function encryptLetter(payload, password) {
+    const raw = new TextEncoder().encode(JSON.stringify(payload));
+    const salt = crypto.getRandomValues(new Uint8Array(16));
+    const iv = crypto.getRandomValues(new Uint8Array(12));
+    const baseKey = await crypto.subtle.importKey('raw', new TextEncoder().encode(password), 'PBKDF2', false, ['deriveKey']);
+    const key = await crypto.subtle.deriveKey(
+      { name: 'PBKDF2', salt, iterations: PBKDF2_ITER, hash: 'SHA-256' },
+      baseKey, { name: 'AES-GCM', length: 256 }, false, ['encrypt']
+    );
+    const ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, raw));
+    return b64u(new TextEncoder().encode(JSON.stringify({
+      v: 1, it: PBKDF2_ITER, sa: b64u(salt), iv: b64u(iv), ct: b64u(ct)
+    })));
+  }
 
   const params = new URLSearchParams(window.location.search);
   const safeDec = (s) => {
@@ -217,6 +278,13 @@
   const trackChips = document.getElementById("trackChips");
   const trackHint = document.getElementById("trackHint");
   const shareBtn = document.getElementById("shareBtn");
+  const modeOpen = document.getElementById("modeOpen");
+  const modeLock = document.getElementById("modeLock");
+  const lockPanel = document.getElementById("lockPanel");
+  const pwInput = document.getElementById("pwInput");
+  const hintInput = document.getElementById("hintInput");
+  const lockTip = document.getElementById("lockTip");
+  let lockMode = false;
 
   function buildUrl() {
     const t = toInput.value.trim();
@@ -228,16 +296,79 @@
     return `${BASE}/${active.slug}.html?${q.toString()}`;
   }
 
+  // 🔒 비밀번호 잠금 링크 — 편지 데이터(t·m·s)를 비밀번호로 암호화해 ?enc= 하나만 담는다 (평문 노출 없음)
+  async function buildLockedUrl() {
+    const pw = pwInput.value.trim();
+    if (!pw) return null;
+    const payload = { v: 1, t: toInput.value.trim(), m: msgInput.value.trim(), s: track.code };
+    const encBox = await encryptLetter(payload, pw);
+    const hint = hintInput.value.trim();
+    let url = `${BASE}/${active.slug}.html?enc=${encBox}`;
+    if (hint) url += `&h=${enc(hint)}`;
+    return url;
+  }
+  async function buildCurrentUrl() {
+    return lockMode ? await buildLockedUrl() : buildUrl();
+  }
+
+  // 잠금 모드에서는 입력할 때마다 잠긴 링크를 다시 만들어 미리보기 주소를 맞춘다 (살짝 늦게)
+  let lockTimer = null, lockSeq = 0;
+  function scheduleLockedUrl() {
+    clearTimeout(lockTimer);
+    lockTimer = setTimeout(async () => {
+      const seq = ++lockSeq;
+      if (!pwInput.value.trim()) {
+        outUrl.textContent = "비밀번호를 입력하면 잠긴 링크가 만들어져요.";
+        previewBtn.href = "#";
+        return;
+      }
+      try {
+        const url = await buildLockedUrl();
+        if (seq !== lockSeq) return;
+        outUrl.textContent = url;
+        previewBtn.href = url;
+      } catch (e) {
+        if (seq !== lockSeq) return;
+        outUrl.textContent = "잠긴 링크를 만들지 못했어요. 최신 브라우저인지 확인해 주세요.";
+      }
+    }, 260);
+  }
+
   function refresh() {
-    const url = buildUrl();
-    previewBtn.href = url;
-    outUrl.textContent = url;
     trackLink.href = track.url;
     trackLink.textContent = track.title + " ↗";
     document.querySelectorAll(".pick").forEach((el) => {
       el.classList.toggle("active", el.dataset.slug === active.slug);
     });
+    if (lockMode) {
+      scheduleLockedUrl();
+    } else {
+      const url = buildUrl();
+      previewBtn.href = url;
+      outUrl.textContent = url;
+    }
   }
+
+  function setLockMode(on) {
+    lockMode = !!on;
+    modeOpen.classList.toggle("active", !lockMode);
+    modeLock.classList.toggle("active", lockMode);
+    modeOpen.setAttribute("aria-checked", lockMode ? "false" : "true");
+    modeLock.setAttribute("aria-checked", lockMode ? "true" : "false");
+    lockPanel.hidden = !lockMode;
+    outBox.classList.remove("show");
+    lockTip.hidden = true;
+    status.textContent = "";
+    if (lockMode) {
+      outUrl.textContent = pwInput.value.trim() ? outUrl.textContent : "비밀번호를 입력하면 잠긴 링크가 만들어져요.";
+      try { pwInput.focus(); } catch (e) {}
+    }
+    refresh();
+  }
+  modeOpen.addEventListener("click", () => setLockMode(false));
+  modeLock.addEventListener("click", () => setLockMode(true));
+  pwInput.addEventListener("input", () => { status.textContent = ""; if (lockMode) scheduleLockedUrl(); });
+  hintInput.addEventListener("input", () => { status.textContent = ""; if (lockMode) scheduleLockedUrl(); });
 
   function renderTracks() {
     const def = defaultTrackOf(active);
@@ -301,29 +432,89 @@
   if (shareBtn && typeof navigator.share === "function") {
     shareBtn.hidden = false;
     shareBtn.addEventListener("click", async () => {
-      const url = buildUrl();
+      if (lockMode && !pwInput.value.trim()) {
+        status.textContent = "비밀번호를 먼저 입력해 주세요.";
+        try { pwInput.focus(); } catch (e) {}
+        return;
+      }
+      status.textContent = lockMode ? "편지를 잠그는 중…" : "";
+      let url;
+      try {
+        url = await buildCurrentUrl();
+      } catch (e) {
+        status.textContent = "잠긴 링크를 만들지 못했어요. 최신 브라우저인지 확인해 주세요.";
+        return;
+      }
+      if (!url) return;
+      outBox.classList.add("show");
+      outUrl.textContent = url;
+      lockTip.hidden = !lockMode;
       try {
         await navigator.share({
           title: "ONDoDe 전자엽서",
           text: "마음을 담은 엽서가 도착했어요. 눌러서 편지와 노래를 열어 보세요.",
           url
         });
-        status.textContent = "공유 창을 열었어요.";
+        status.textContent = lockMode
+          ? "공유 창을 열었어요. 🔒 카카오톡에 비밀번호는 따로 알려 주세요."
+          : "공유 창을 열었어요.";
       } catch (e) {
         if (e && e.name !== "AbortError") status.textContent = "공유를 열지 못했어요. 링크 복사를 이용해 주세요.";
       }
     });
   }
 
+  // 잠금 모드 미리보기: 비밀번호를 확인한 뒤 새 창에서 잠긴 링크를 연다
+  previewBtn.addEventListener("click", async (e) => {
+    if (!lockMode) return; // 열림 모드는 기존처럼 새 창으로 바로 열기
+    e.preventDefault();
+    if (!pwInput.value.trim()) {
+      status.textContent = "비밀번호를 먼저 입력해 주세요.";
+      try { pwInput.focus(); } catch (err) {}
+      return;
+    }
+    const w = window.open("", "_blank");
+    status.textContent = "잠그는 중…";
+    try {
+      const url = await buildLockedUrl();
+      outBox.classList.add("show");
+      outUrl.textContent = url;
+      lockTip.hidden = false;
+      if (w) { w.opener = null; w.location.href = url; } else { window.location.href = url; }
+      status.textContent = "미리 보기 창을 열었어요. 비밀번호를 입력하면 열려요.";
+    } catch (err) {
+      if (w) w.close();
+      status.textContent = "미리 보기를 열지 못했어요. 최신 브라우저인지 확인해 주세요.";
+    }
+  });
+
   copyBtn.addEventListener("click", async () => {
-    const url = buildUrl();
+    if (lockMode && !pwInput.value.trim()) {
+      status.textContent = "비밀번호를 먼저 입력해 주세요.";
+      try { pwInput.focus(); } catch (e) {}
+      return;
+    }
+    status.textContent = lockMode ? "편지를 잠그는 중…" : "";
+    let url;
+    try {
+      url = await buildCurrentUrl();
+    } catch (e) {
+      status.textContent = "잠긴 링크를 만들지 못했어요. 최신 브라우저인지 확인해 주세요.";
+      return;
+    }
+    if (!url) return;
     outBox.classList.add("show");
     outUrl.textContent = url;
+    lockTip.hidden = !lockMode;
     try {
       await navigator.clipboard.writeText(url);
-      status.textContent = "링크가 복사됐어요! 카톡에 붙여 넣으시면 엽서 썸네일과 함께 전달돼요.";
+      status.textContent = lockMode
+        ? "잠긴 링크가 복사됐어요! 🔒 카카오톡에 비밀번호는 따로 알려 주세요."
+        : "링크가 복사됐어요! 카톡에 붙여 넣으시면 엽서 썸네일과 함께 전달돼요.";
     } catch (e) {
-      status.textContent = "아래 주소를 길게 눌러 복사해서 카톡에 붙여 넣어 주세요!";
+      status.textContent = lockMode
+        ? "아래 주소를 길게 눌러 복사해서 카톡에 붙여 넣어 주세요! 비밀번호는 따로 알려 주세요."
+        : "아래 주소를 길게 눌러 복사해서 카톡에 붙여 넣어 주세요!";
     }
   });
 

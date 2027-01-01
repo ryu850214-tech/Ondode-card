@@ -17,7 +17,10 @@
 <meta name="twitter:title" content="불규칙 속의 규칙 · 한 방울의 파장 — ONDoDe 전자엽서">
 <meta name="twitter:description" content="마음을 담은 엽서가 도착했어요. 눌러서 편지와 노래를 열어 보세요.">
 <meta name="twitter:image" content="https://card.ondode.com/img/zigzag.jpg">
-<link rel="preconnect" href="https://cdn.jsdelivr.net">
+<script>
+    if (new URLSearchParams(window.location.search).has('enc')) document.documentElement.classList.add('locked');
+  </script>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net">
 <link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:wght@600&family=Gaegu:wght@400;700&family=Hahmlet:wght@400;500&display=swap" rel="stylesheet">
 <style>
@@ -183,6 +186,67 @@
     .btn-sub { padding: 9px 14px; font-size: 12px; }
     .hint { font-size: 11px; }
   }
+
+  /* ── 선택형 비밀번호 잠금 화면 (?enc= 로 열었을 때만 표시) ── */
+  html.locked .wrap, html.locked #rainCanvas, html.locked #snowCanvas { visibility: hidden; }
+  .lock-overlay {
+    display: none; position: fixed; inset: 0; z-index: 60;
+    align-items: center; justify-content: center; padding: 24px 18px;
+    background: radial-gradient(120% 75% at 50% 0%, rgba(255,198,152,0.13) 0%, rgba(255,134,184,0.06) 40%, rgba(24,32,43,0) 72%), linear-gradient(170deg, #18202b 0%, #232d3b 52%, #151b24 100%);
+    opacity: 1; transition: opacity 0.6s ease;
+  }
+  html.locked .lock-overlay { display: flex; }
+  .lock-overlay.fading { opacity: 0; pointer-events: none; }
+  .lock-card {
+    width: 100%; max-width: 372px; display: flex; flex-direction: column; align-items: center; gap: 13px;
+    text-align: center; padding: 32px 24px 24px; border-radius: 22px;
+    background: rgba(255,255,255,0.055); border: 1px solid rgba(255,255,255,0.12);
+    box-shadow: 0 26px 60px rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,255,255,0.08);
+    backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+  }
+  .lock-brand {
+    font-family: 'Bodoni Moda', Georgia, serif; font-size: 28px; font-weight: 600; letter-spacing: 0.04em;
+    background: linear-gradient(90deg, var(--peach), var(--rose), var(--lav), var(--sky));
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  .lock-title { font-family: 'Hahmlet', 'Pretendard', serif; font-size: 18px; font-weight: 500; color: #f3f1ec; letter-spacing: 0.01em; }
+  .lock-hint { font-size: 13px; color: rgba(243,241,236,0.72); line-height: 1.5; word-break: keep-all; }
+  .lock-hint[hidden] { display: none; }
+  .lock-hint b { color: var(--peach); font-weight: 600; }
+  .lock-form { width: 100%; display: flex; flex-direction: column; gap: 10px; margin-top: 4px; }
+  .lock-input-wrap { position: relative; width: 100%; }
+  .lock-input {
+    width: 100%; height: 50px; border-radius: 13px; padding: 0 58px 0 15px;
+    border: 1px solid rgba(255,255,255,0.2); background: rgba(15,20,28,0.55); color: #fff;
+    font-family: 'Pretendard', sans-serif; font-size: 16px; outline: none;
+    transition: border-color 0.16s ease, box-shadow 0.16s ease;
+  }
+  .lock-input::placeholder { color: rgba(243,241,236,0.4); }
+  .lock-input:focus { border-color: rgba(255,198,152,0.75); box-shadow: 0 0 0 3px rgba(255,198,152,0.14); }
+  .lock-eye {
+    position: absolute; right: 7px; top: 50%; transform: translateY(-50%);
+    height: 36px; padding: 0 10px; border: none; border-radius: 9px; background: transparent;
+    color: rgba(243,241,236,0.62); font-family: inherit; font-size: 12px; cursor: pointer;
+  }
+  .lock-eye:hover { background: rgba(255,255,255,0.08); color: #f3f1ec; }
+  .lock-btn {
+    width: 100%; min-height: 50px; border: none; border-radius: 999px; cursor: pointer;
+    font-family: inherit; font-size: 15px; font-weight: 700; color: #18202b;
+    background: linear-gradient(95deg, var(--peach) 0%, var(--rose) 52%, var(--sky) 100%);
+    box-shadow: 0 8px 22px rgba(255,134,184,0.26); transition: transform 0.14s ease, opacity 0.16s ease;
+  }
+  .lock-btn:active { transform: scale(0.97); }
+  .lock-btn[disabled] { opacity: 0.62; cursor: default; }
+  .lock-msg { min-height: 18px; font-size: 13px; line-height: 1.45; color: #ffb3c6; word-break: keep-all; opacity: 0; transition: opacity 0.35s ease; }
+  .lock-msg.show { opacity: 1; }
+  .lock-msg.info { color: rgba(184,232,255,0.9); }
+  .lock-overlay.shake .lock-card { animation: lockNudge 0.4s ease; }
+  @keyframes lockNudge { 0%, 100% { transform: translateX(0); } 30% { transform: translateX(-4px); } 70% { transform: translateX(4px); } }
+  .lock-foot { font-size: 11px; letter-spacing: 0.06em; color: rgba(243,241,236,0.42); }
+  @media (prefers-reduced-motion: reduce) {
+    .lock-overlay, .lock-msg, .lock-btn { transition: none; }
+    .lock-overlay.shake .lock-card { animation: none; }
+  }
 </style>
 </head>
 <body>
@@ -237,6 +301,24 @@
   <div class="hint">엽서를 톡 누르면 앞·뒷면이 뒤집혀요</div>
 </div>
 
+<!-- 선택형 비밀번호 잠금 화면 — ?enc= 로 열었을 때만 보이고, 복호화되면 부드럽게 사라져요 -->
+<div class="lock-overlay" id="lockOverlay" role="dialog" aria-modal="true" aria-labelledby="lockTitle">
+  <div class="lock-card">
+    <div class="lock-brand">ONDoDe</div>
+    <div class="lock-title" id="lockTitle">🔒 이 엽서는 잠겨 있어요</div>
+    <div class="lock-hint" id="lockHint" hidden></div>
+    <form class="lock-form" id="lockForm" autocomplete="off" novalidate>
+      <div class="lock-input-wrap">
+        <input class="lock-input" id="lockPw" type="password" placeholder="비밀번호를 입력해 주세요" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="비밀번호">
+        <button type="button" class="lock-eye" id="lockEye" aria-label="비밀번호 보기">보기</button>
+      </div>
+      <button type="submit" class="lock-btn" id="lockBtn">엽서 열기</button>
+    </form>
+    <div class="lock-msg" id="lockMsg" role="status" aria-live="polite"></div>
+    <div class="lock-foot">ONDoDe · 온도의 머무름</div>
+  </div>
+</div>
+
 <script>
   const card3d = document.getElementById("card3d");
   const cardStage = document.getElementById("cardStage");
@@ -269,28 +351,25 @@
   };
 
   // Read custom ?t= (To.), ?m= (Message) and ?s= (Track) from URL query (UTF-8 safe base64url)
-  (function applyCustomLetter() {
+  const decodeB64u = (s) => {
+    s = s.replace(/-/g, '+').replace(/_/g, '/');
+    while (s.length % 4) s += '=';
+    const bin = atob(s);
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return new TextDecoder('utf-8').decode(bytes);
+  };
+  function applyLetter(data) {
     try {
-      const p = new URLSearchParams(window.location.search);
-      const dec = (s) => {
-        s = s.replace(/-/g, '+').replace(/_/g, '/');
-        while (s.length % 4) s += '=';
-        const bin = atob(s);
-        const bytes = new Uint8Array(bin.length);
-        for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-        return new TextDecoder('utf-8').decode(bytes);
-      };
-      const t = p.get('t');
-      const m = p.get('m');
-      if (t) {
+      if (data.t) {
         const el = document.querySelector('.to-box strong');
-        if (el) el.textContent = dec(t);
+        if (el) el.textContent = data.t;
       }
-      if (m) {
+      if (data.m) {
         const el = document.querySelector('.note-text');
-        if (el) el.textContent = dec(m);
+        if (el) el.textContent = data.m;
       }
-      const s = p.get('s');
+      const s = data.s;
       const tr = s && Object.prototype.hasOwnProperty.call(TRACK_PRESETS, s) ? TRACK_PRESETS[s] : null;
       if (tr) {
         const titleEl = document.querySelector('.track-card .track-title');
@@ -298,7 +377,118 @@
         document.querySelectorAll('.track-card .track-link, .controls .btn-sub').forEach((a) => { a.href = tr.url; });
       }
     } catch (e) {}
+  }
+  (function openLetterFromQuery() {
+    const p = new URLSearchParams(window.location.search);
+    if (p.get('enc')) { initLockOverlay(p); return; } // 비밀번호 잠금 엽서 — 잠금 화면에서 복호화한 뒤 표시
+    const data = { s: p.get('s') };
+    try {
+      if (p.get('t')) data.t = decodeB64u(p.get('t'));
+      if (p.get('m')) data.m = decodeB64u(p.get('m'));
+    } catch (e) {}
+    applyLetter(data);
   })();
+
+  // 선택형 비밀번호 잠금 (?enc=<base64url>, &h=<base64url 힌트>) — 스튜디오 encryptLetter()와 같은 PBKDF2(SHA-256)+AES-GCM 형식
+  async function decryptLetter(encParam, password) {
+    let box;
+    try { box = JSON.parse(decodeB64u(encParam)); } catch (e) { throw new Error('format'); }
+    if (!box || box.v !== 1 || !box.sa || !box.iv || !box.ct) throw new Error('format');
+    const fromB64u = (s) => {
+      s = s.replace(/-/g, '+').replace(/_/g, '/');
+      while (s.length % 4) s += '=';
+      const bin = atob(s);
+      const out = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+      return out;
+    };
+    const enc = new TextEncoder();
+    const baseKey = await crypto.subtle.importKey('raw', enc.encode(password), 'PBKDF2', false, ['deriveKey']);
+    const key = await crypto.subtle.deriveKey(
+      { name: 'PBKDF2', salt: fromB64u(box.sa), iterations: Number(box.it) || 150000, hash: 'SHA-256' },
+      baseKey, { name: 'AES-GCM', length: 256 }, false, ['decrypt']
+    );
+    const plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: fromB64u(box.iv) }, key, fromB64u(box.ct));
+    const data = JSON.parse(new TextDecoder('utf-8').decode(plain));
+    if (!data || typeof data !== 'object') throw new Error('format');
+    return data;
+  }
+
+  function initLockOverlay(params) {
+    const overlay = document.getElementById('lockOverlay');
+    const hintEl = document.getElementById('lockHint');
+    const form = document.getElementById('lockForm');
+    const pwInput = document.getElementById('lockPw');
+    const eyeBtn = document.getElementById('lockEye');
+    const unlockBtn = document.getElementById('lockBtn');
+    const msgEl = document.getElementById('lockMsg');
+    const encParam = params.get('enc');
+    if (params.get('h')) {
+      try {
+        const hint = decodeB64u(params.get('h')).trim();
+        if (hint) {
+          hintEl.textContent = '';
+          const label = document.createElement('span');
+          label.textContent = '힌트 · ';
+          const b = document.createElement('b');
+          b.textContent = hint;
+          hintEl.appendChild(label);
+          hintEl.appendChild(b);
+          hintEl.hidden = false;
+        }
+      } catch (e) {}
+    }
+    function showMsg(text, info) {
+      msgEl.textContent = text;
+      msgEl.classList.toggle('info', !!info);
+      msgEl.classList.add('show');
+    }
+    function clearMsg() { msgEl.classList.remove('show'); }
+    function fail(text) {
+      showMsg(text || '비밀번호가 맞지 않아요. 다시 확인해 주세요.');
+      overlay.classList.remove('shake');
+      void overlay.offsetWidth;
+      overlay.classList.add('shake');
+      unlockBtn.disabled = false;
+      unlockBtn.textContent = '엽서 열기';
+      try { pwInput.focus(); pwInput.select(); } catch (e) {}
+    }
+    function unlock(data) {
+      applyLetter(data || {});
+      clearMsg();
+      unlockBtn.disabled = true;
+      unlockBtn.textContent = '열렸어요';
+      document.documentElement.classList.remove('locked');
+      overlay.classList.add('fading');
+      setTimeout(() => { overlay.style.display = 'none'; }, 700);
+    }
+    eyeBtn.addEventListener('click', () => {
+      const showing = pwInput.type === 'text';
+      pwInput.type = showing ? 'password' : 'text';
+      eyeBtn.textContent = showing ? '보기' : '숨기기';
+      eyeBtn.setAttribute('aria-label', showing ? '비밀번호 보기' : '비밀번호 숨기기');
+      try { pwInput.focus(); } catch (e) {}
+    });
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const pw = pwInput.value.trim();
+      if (!pw) { showMsg('비밀번호를 입력해 주세요.'); try { pwInput.focus(); } catch (err) {} return; }
+      clearMsg();
+      unlockBtn.disabled = true;
+      unlockBtn.textContent = '여는 중…';
+      try {
+        if (!(window.crypto && crypto.subtle)) { fail('이 브라우저에서는 잠금 엽서를 열 수 없어요. 최신 브라우저로 다시 열어 주세요.'); return; }
+        const data = await decryptLetter(encParam, pw);
+        unlock(data);
+      } catch (err) {
+        if (err && err.message === 'format') fail('잠긴 링크가 손상되었어요. 다시 확인해 주세요.');
+        else fail();
+      }
+    });
+    if (window.matchMedia && window.matchMedia('(pointer: fine)').matches) {
+      setTimeout(() => { try { pwInput.focus({ preventScroll: true }); } catch (e) {} }, 80);
+    }
+  }
 
   const canvas = document.getElementById("rainCanvas");
   const ctx = canvas.getContext("2d");
